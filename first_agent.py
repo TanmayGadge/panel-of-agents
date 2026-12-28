@@ -10,7 +10,6 @@ from langchain_core.runnables.config import merge_configs
 from langchain_core.runnables import RunnableConfig
 
 
-
 from os import getenv
 from dotenv import load_dotenv, find_dotenv
 from typing import TypedDict, Annotated
@@ -33,11 +32,12 @@ class AgentState(TypedDict):
     
     
 def agent_node(state:AgentState):
-    system_prompt = SystemMessage(
-        content=""
-    )
+    with open('system_prompt.txt', mode='r', encoding='utf-8') as file:
+        system_prompt = SystemMessage(
+            content=file.read()
+        )
     
-    response = model.invoke(state['messages'])
+    response = model.invoke([system_prompt] + state['messages'])
     return {"messages": [response]}
     
 graph = StateGraph(AgentState)
